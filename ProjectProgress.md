@@ -1,9 +1,14 @@
 # Project Progress Report Title: 
 
+*Predicting Where Crimes Type are in Los Angeles by Crime Location, Time, and Victim Attributes*
+
 ** Every team member **NEEDS** to submit the files on CANVAS.**
+
 ## Team
 
 - Name (NetID): Expanded roles and current contributions.
+- Luis Flores, laf129, [Baseline Lead, Data Cleaning]
+- Kelley Jenkins, mnt61, [Model Improvement Lead]
 
 ## Project Abstract
 - [ ] Refined abstract, incorporating instructor comments.
