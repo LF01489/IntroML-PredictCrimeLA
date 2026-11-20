@@ -61,6 +61,24 @@
 
 
 - [ ] Observations of distributions, correlations, outlier detection, and data cleaning.
+
+### Observations: distributions, correlations, outliers, and data cleaning
+
+**Distributions.**
+* **The classes are moderately balanced.** The largest class (simple assault, 15.7%) is about 2.4 times the smallest (robbery, 6.4%), and no class dominates. Accuracy is therefore meaningful, but we also report macro F1 so the smaller classes count equally.
+* **Victim age** ranges from 10 to 99, with a median of 36 (middle half 26–50).
+* **Victim sex** is nearly evenly split in the modeling data (50.9% male, 48.7% female).
+
+**Missing values (raw data).**
+
+| Column | Missing | Why | Decision |
+|---|---|---|---|
+| Crime Code 2, 3, 4 | 94.2–100% | Most crimes have only one offense | Excluded |
+| Cross Street | 83.1% | Only filled in for intersections | Excluded |
+| Weapon | 65.9% | Blank when no weapon was used | Excluded |
+| MO Codes | 10.3% | How the crime was done; sometimes left out | Excluded |
+| Victim Sex, Victim Descent | 8.7% | Crimes with no person victim | Those crimes removed (see outliers below) |
+
 - [ ] Insights gained from EDA that inform next steps.
 
 ## Methodology
