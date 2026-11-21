@@ -128,13 +128,20 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 **Crimes per year (all data):** 170,769 (2010), 188,053 (2011), 188,323 (2012), 179,522 (2013), 181,797 (2014), 199,967 (2015), 207,642 (2016), 212,513 (2017), and 27,400 in 2018, which only covers January 1 to February 24.
 
 *Figures:* 
-- Top ten crimes (including data with no personal victim information):
-
-![alt text](image-1.png)
 
 - Crime per year:
 
 ![alt text](image.png)
+
+- Top ten crimes (including data with "Unkown Attributes):
+
+![alt text](image-1.png)
+
+- Top ten crimes (excluding data with "Unkown Attributes):
+
+![alt text](image-13.png)
+
+
 
 - [x] Observations of distributions, correlations, outlier detection, and data cleaning.
 
@@ -194,7 +201,7 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 2. **Decision tree.** Used a grid search over `max_depth` (6, 10, 14, 18) and `min_samples_leaf` (100, 1000). Five yearly time-based folds. The best setting was depth 18 with `min_samples_leaf` 100.
 
 - [x] Results: quantitative metrics and qualitative observations.
-**Note: These results are only for the model that includes "Unknown" variables. The other model has not been fully completed.
+**Note: These results are  for the model that includes "Unknown" variables and that excludes the "Unknown" variable.
 
 | Model | CV accuracy | Train accuracy | Test accuracy | Test macro F1 | Test weighted F1 |
 |---|---:|---:|---:|---:|---:|
@@ -249,7 +256,7 @@ Report(Train):
 | Vehicle – stolen                                        |      0.00 |   0.00 |     0.00 |   91,716 |
 | **Accuracy**                                            |           |        |     0.15 |  865,850 |
 | **Macro avg**                                           |      0.02 |   0.10 |     0.03 |  865,850 |
-| **Weighted avg**
+| **Weighted avg**                                        |      0.02 |   0.15 |     0.04 |  865,850 |
 
 ![alt text](image-3.png)
 
@@ -354,7 +361,14 @@ Report:
 | Burglary                                                |      0.38 |   0.47 |     0.42 |  14,882 |
 | Burglary from vehicle                                   |      0.51 |   0.87 |     0.64 |  20,482 |
 | Intimate partner – simple assault                       |      0.43 |   0.35 |     0.38 |  14,153 |
-| Theft of identity                                       |      0.44 |   0.49 |     0.46
+| Theft plain – petty ($950 & under)                      |      0.34 |   0.51 |     0.41 |  15,047 |
+| Vandalism – felony ($400 & over, all church vandalisms) |      0.55 |   0.33 |     0.42 |  12,864 |
+| Vandalism – misdemeanor ($399 or under)                 |      0.35 |   0.10 |     0.16 |   9,135 |
+| Vehicle – stolen                                        |      0.98 |   0.87 |     0.92 |  21,319 |
+| **Accuracy**                                            |           |        |     0.48 | 153,359 |
+| **Macro avg**                                           |      0.46 |   0.44 |     0.43 | 153,359 |
+| **Weighted avg**                                        |      0.48 |   0.48 |     0.46 | 153,359 |
+
 ![alt text](image-8.png)
 
 **Decision Tree Model("Unknown Data Removed)**
