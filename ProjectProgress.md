@@ -128,10 +128,10 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 
 *Figures:* 
 - Top ten crimes (including data with no personal victim information):
-![alt text](image.png)
+![alt text](image-1.png)
 
 - Crime per year:
-![alt text](image-1.png)
+![alt text](image.png)
 
 - [x] Observations of distributions, correlations, outlier detection, and data cleaning.
 
@@ -246,7 +246,7 @@ Report(Train):
 | **Accuracy**                                            |           |        |     0.15 |  865,850 |
 | **Macro avg**                                           |      0.02 |   0.10 |     0.03 |  865,850 |
 | **Weighted avg**
-![alt text](image-7.png)
+![alt text](image-3.png)
 
 Report(Test):
 **Majority class test accuracy: 0.14**
@@ -307,11 +307,11 @@ Results(test):
 | **Macro avg**                                           |      0.02 |   0.10 |     0.03 |  141,887 |
 | **Weighted avg**                                        |      0.02 |   0.15 |     0.04 |  141,887 |
 
-![alt text](image-13.png)
+![alt text](image-4.png)
 
 * Decision Tree Model("Unknown Data Kept)
-![alt text](image-3.png)
-![alt text](image-4.png)
+![alt text](image-5.png)
+![alt text](image-6.png)
 
 * Decision Tree Model Confusion Matrix
 - Train
@@ -335,7 +335,7 @@ VANDALISM - FELONY ($400 & OVER, ALL CHURCH VANDALISMS) 0114       0.57      0.3
                                                     accuracy                           0.52    865850
                                                    macro avg       0.52      0.49      0.48    865850
                                                 weighted avg       0.52      0.52      0.49    865850
-![alt text](image-5.png)
+![alt text](image-7.png)
 - Test 
 Report:
 **Test accuracy: 0.4828**
@@ -348,7 +348,7 @@ Report:
 | Burglary from vehicle                                   |      0.51 |   0.87 |     0.64 |  20,482 |
 | Intimate partner – simple assault                       |      0.43 |   0.35 |     0.38 |  14,153 |
 | Theft of identity                                       |      0.44 |   0.49 |     0.46
-![alt text](image-6.png)
+![alt text](image-8.png)
 
 * Decision Tree Model("Unknown Data Removed)
 ![alt text](image-9.png)
