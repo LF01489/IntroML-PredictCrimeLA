@@ -6,12 +6,10 @@
 
 ## Team
 
-- Name (NetID): Expanded roles and current contributions.
 - Luis Flores, laf129, [Baseline Lead, Data Cleaning]
 - Kelley Jenkins, mnt61, [Model Improvement Lead]
 
 ## Project Abstract
-- Refined abstract, incorporating instructor comments.
 - Police departments send patrols to areas with a high overall crime rate, but if the goal is to reduce one specific type of crime, like assault, the areas with a generally high crime rate may not be where the assaults are actually occurring. This wastes resources and unnecessarily over-polices residents. We want to predict what type of crime in Los Angeles is likely to occur, using what is known ahead of time: the location of the crime, the time of day, the day of week, the month and the attributes of the victim. Additionally, we would like to see if there can even be a strong prediction for guessing locations where certain types of crimes occur.
 
 - To achieve this we will use the LA crime dataset from OpenML (1.5+ million reported crimes from 2010 to 2018, 25 attributes, about 14.6 million numeric values). The data is very noisy so we will clean the noise, build baselines using majority class and decision tree models and then improve the model using random forest and extreme gradient boosting (XGBoost). The majority class in the modeling data is Battery - simple assault at roughly 15.7% of the crimes. We will compare simple baselines with stronger models using accuracy, top-3 accuracy, f-score, and actual police reports of crime types in the given areas. If crime type can be predicted, police departments could target patrols to specific crimes instead of the general crime areas.
@@ -41,7 +39,6 @@ One of the most common ways police attempt to reduce crime is predictive policin
 We want to see how well we can guess the type of crime from where it happened, when it happened, and who the victim was, and which crimes are easiest to guess. This could help police focus on specific crimes and avoid over-policing neighborhoods.
 
 ## Dataset
-- Data description and visualization (figures/tables as relevant).
 
 ### Data description and visualization
 
@@ -153,7 +150,6 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 
 
 
-- Observations of distributions, correlations, outlier detection, and data cleaning.
 
 ### Observations: distributions, correlations, outliers, and data cleaning
 
@@ -176,7 +172,7 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 **Correlations.**
 * The four numeric features (victim age, hour, month, day of week) show no strong correlation with each other.
 
-(With "Unknown Variables):
+(With Unknown Variables):
 
 ![alt text](image-2.png)
 
@@ -296,7 +292,7 @@ Report(Test):
 | **Macro avg**                                           |      0.01 |   0.10 |     0.02 |  153,359 |
 | **Weighted avg**                                        |      0.02 |   0.14 |     0.03 |  153,359 |
 
-**Majority-Class("Unknown Data Removed)**
+**Majority-Class("Unknown Data Removed")**
 Results(train):
 **Majority class training accuracy: 0.1582**
 
@@ -338,7 +334,7 @@ Results(test):
 
 ![alt text](image-4.png)
 
-**Decision Tree Model("Unknown Data Kept)**
+**Decision Tree Model("Unknown Data Kept")**
 
 ![alt text](image-5.png)
 
@@ -389,11 +385,12 @@ Report:
 
 ![alt text](image-8.png)
 
-**Decision Tree Model("Unknown Data Removed)**
+**Decision Tree Model("Unknown Data Removed")**
 
 ![alt text](image-9.png)
 
 ![alt text](image-10.png)
+
 Results(train):
 **Decision tree training accuracy: 0.4377**
 
