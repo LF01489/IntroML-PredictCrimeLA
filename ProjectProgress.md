@@ -197,7 +197,7 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 **Insights that shape the next steps.**
 - Place and victim attributes carry most of the significance. Time features show very little correlation with crime type on their own.
 - Placeholder or blank victim fields can leak the label.
-4. Location is only 21 areas. We can group together other location features to make more areas.
+- Location is only 21 areas. We can group together other location features to make more areas.
 
 ## Methodology
 
