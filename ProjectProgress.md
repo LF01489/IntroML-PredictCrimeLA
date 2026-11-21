@@ -18,17 +18,27 @@
 
 
 ## Problem Statement
-- Expanded explanation, addressing all feedback and what has been learned about the dataset and the task since the project proposal.
 
-- One of the most common ways police attempt to reduce crimes, however, is predictive policing. This practice is where police utilize data to find hot spots for crime and then send police officers to patrol those areas. One of the problems associated with predictive policing is certain regions are over-policed. A cause of over-policing is the lack of a defined goal. A defined goal, in this case, refers to the particular type of crime that police officers are trying to bring down. For example, say a police department is trying to reduce assault, a police station could just send patrols to the area with the highest crime rate. However, just because an area has a high crime rate does not mean that the assault rate is high. It could be the case that the assault rate in this high crime area is extremely low. Police would be wasting resources in this area and residents would be subject to an increased police presence. We want to predict what type of crime is likely to occur in Los Angeles given certain features. It’s important as it makes the police more efficient in stopping certain types of crimes and could use their resources wisely and prevent over-policing of residents.
+One of the most common ways police attempt to reduce crime is predictive policing. This practice is where police use data to find hot spots for crime and then send officers to patrol those areas. One of the problems associated with predictive policing is that certain regions are over-policed. A cause of over-policing is the lack of a defined goal. A defined goal, in this case, refers to the particular type of crime that police officers are trying to bring down. For example, if a police department is trying to reduce assault, it could just send patrols to the area with the highest crime rate. However, just because an area has a high crime rate does not mean that the assault rate is high. It could be the case that the assault rate in this high-crime area is extremely low. Police would be wasting resources in this area, and residents would be subject to an increased police presence. We want to predict what type of crime is likely to occur in Los Angeles given where it happens (area and type of premise), when it happens (hour, day of week, and month), and who the victim is (age, sex, and descent). This is important because it would let police target the specific types of crime they want to stop, use their resources more efficiently, and prevent over-policing of residents.
 
-**The task.** Given what is known about a crime when it is reported:where it happened, when it happened, who the victim was, and the type of place, predict which type of crime it was, out of the 10 most common types in Los Angeles. This is a 10-class classification problem.
+### How the task changed since the proposal
+* 1. **Time based validation:** We train on past years and validate on the next year.
+* 2. **Decision tree instead of logistic regression:** Our inputs are mostly categories
+* 3. **A leak in the victim fields. 99.8% of stolen vehicle reports have no victim sex or descent:** Next step could be removing crimes with no person victims in order to stop data leakage moving forward
+* 4. **Hidden noise:** missing victim ages were filled with placeholders, some locations are recorded as (0, 0)
 
-**What we have learned since the proposal.**
-* **Some crimes give away the answer** 
-- The first version of our pipeline kept crimes with no person victim, mostly coming from the crime type of stolen vehicles. Their victim sex and descent are blank, so a blank value alone almost identifies the crime type. In that version, "Victim Sex = Unknown" was the single most important feature and "Vehicle - Stolen" was predicted with F1 of 0.92 or higher. In another version of our models, we removed those crimes, which changes the 10 target classes and lowers every accuracy number. This helps limits any feature values that can give the model an idea of what crime type took based.
-* **The split has to be in line with the training and test data**
-- A random split would let the model learn from crimes that happen after the ones it is tested on. We split the training and test sets into the following: train on 2010–2016, test on 2017–February 2018.
+### Benchmark
+* **Majority class:** always predicts battery – simple assault. 14.0% test accuracy.
+* **Decision tree:** 48.3% test accuracy (depth 18, at least 100 crimes per leaf), partly inflated by the stolen-vehicle leak.
+
+### Success measures
+* **Accuracy:** how often the model guesses the right crime.
+* **Top-3 accuracy:** how often the right crime is in the model's top 3 guesses.
+* **F1 score for each crime type:** checks that the model does well on every crime, not just the common ones.
+* **Test on 2017–2018:** The model is scored on real LAPD reports from years it never saw. This replaces the outside police reports we planned to use in the proposal.
+
+### What we hope to achieve
+We want to see how well we can guess the type of crime from where it happened, when it happened, and who the victim was, and which crimes are easiest to guess. This could help police focus on specific crimes and avoid over-policing neighborhoods.
 
 ## Dataset
 - Data description and visualization (figures/tables as relevant).
