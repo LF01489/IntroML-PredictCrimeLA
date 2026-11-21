@@ -76,6 +76,7 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 ### Data description and visualization
 
 * **Missing Data:** 
+
 | Column                 | missing_count | missing_percent | dtype   |
 |------------------------|--------------:|----------------:|---------|
 | Crime Code 4           |     1,555,916 |       99.995501 | float64 |
@@ -128,9 +129,11 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 
 *Figures:* 
 - Top ten crimes (including data with no personal victim information):
+
 ![alt text](image-1.png)
 
 - Crime per year:
+
 ![alt text](image.png)
 
 - [x] Observations of distributions, correlations, outlier detection, and data cleaning.
@@ -156,6 +159,7 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 **Correlations.**
 * The four numeric features (victim age, hour, month, day of week) show no strong correlation with each other.
 ![alt text](image-2.png)
+
 | Row | Crime Type                                     | Feature                                         | Correlation | Absolute Correlation |
 |----:|------------------------------------------------|-------------------------------------------------|------------:|---------------------:|
 |  50 | ASSAULT WITH DEADLY WEAPON, AGGRAVATED ASSAULT | Premise Description_SIDEWALK                    |    0.183862 |             0.183862 |
@@ -227,7 +231,7 @@ Decision tree accuracy by validation year: 2012: 42.6%, 2013: 42.8%, 2014: 40.9%
 * **Accuracy slowly declines in later years** This suggests crime patterns drift over time and that a model trained on the past gets a little worse the further ahead it predicts.
 
 - [x] Visual or tabular summaries as appropriate.
-* Majority-Class Model
+**Majority-Class Model**
 Report(Train):
 **Majority class training accuracy: 0.1511**
 
@@ -246,6 +250,7 @@ Report(Train):
 | **Accuracy**                                            |           |        |     0.15 |  865,850 |
 | **Macro avg**                                           |      0.02 |   0.10 |     0.03 |  865,850 |
 | **Weighted avg**
+
 ![alt text](image-3.png)
 
 Report(Test):
@@ -267,7 +272,7 @@ Report(Test):
 | **Macro avg**                                           |      0.01 |   0.10 |     0.02 |  153,359 |
 | **Weighted avg**                                        |      0.02 |   0.14 |     0.03 |  153,359 |
 
-* Majority-Class("Unknown Data Removed)
+**Majority-Class("Unknown Data Removed)**
 Results(train):
 **Majority class training accuracy: 0.1582**
 
@@ -309,8 +314,10 @@ Results(test):
 
 ![alt text](image-4.png)
 
-* Decision Tree Model("Unknown Data Kept)
+**Decision Tree Model("Unknown Data Kept)**
+
 ![alt text](image-5.png)
+
 ![alt text](image-6.png)
 
 * Decision Tree Model Confusion Matrix
@@ -350,8 +357,10 @@ Report:
 | Theft of identity                                       |      0.44 |   0.49 |     0.46
 ![alt text](image-8.png)
 
-* Decision Tree Model("Unknown Data Removed)
+**Decision Tree Model("Unknown Data Removed)**
+
 ![alt text](image-9.png)
+
 ![alt text](image-10.png)
 Results(train):
 **Decision tree training accuracy: 0.4377**
