@@ -11,14 +11,14 @@
 - Kelley Jenkins, mnt61, [Model Improvement Lead]
 
 ## Project Abstract
-- [x] Refined abstract, incorporating instructor comments.
+- Refined abstract, incorporating instructor comments.
 - Police departments send patrols to areas with a high overall crime rate, but if the goal is to reduce one specific type of crime, like assault, the areas with a generally high crime rate may not be where the assaults are actually occurring. This wastes resources and unnecessarily over-polices residents. We want to predict what type of crime in Los Angeles is likely to occur, using what is known ahead of time: the location of the crime, the time of day, the day of week, the month and the attributes of the victim. Additionally, we would like to see if there can even be a strong prediction for guessing locations where certain types of crimes occur.
 
 - To achieve this we will use the LA crime dataset from OpenML (1.5+ million reported crimes from 2010 to 2018, 25 attributes, about 14.6 million numeric values). The data is very noisy so we will clean the noise, build baselines using majority class and decision tree models and then improve the model using random forest and extreme gradient boosting (XGBoost). The majority class in the modeling data is Battery - simple assault at roughly 15.7% of the crimes. We will compare simple baselines with stronger models using accuracy, top-3 accuracy, f-score, and actual police reports of crime types in the given areas. If crime type can be predicted, police departments could target patrols to specific crimes instead of the general crime areas.
 
 
 ## Problem Statement
-- [x] Expanded explanation, addressing all feedback and what has been learned about the dataset and the task since the project proposal.
+- Expanded explanation, addressing all feedback and what has been learned about the dataset and the task since the project proposal.
 
 - One of the most common ways police attempt to reduce crimes, however, is predictive policing. This practice is where police utilize data to find hot spots for crime and then send police officers to patrol those areas. One of the problems associated with predictive policing is certain regions are over-policed. A cause of over-policing is the lack of a defined goal. A defined goal, in this case, refers to the particular type of crime that police officers are trying to bring down. For example, say a police department is trying to reduce assault, a police station could just send patrols to the area with the highest crime rate. However, just because an area has a high crime rate does not mean that the assault rate is high. It could be the case that the assault rate in this high crime area is extremely low. Police would be wasting resources in this area and residents would be subject to an increased police presence. We want to predict what type of crime is likely to occur in Los Angeles given certain features. It’s important as it makes the police more efficient in stopping certain types of crimes and could use their resources wisely and prevent over-policing of residents.
 
@@ -31,7 +31,7 @@
 - A random split would let the model learn from crimes that happen after the ones it is tested on. We split the training and test sets into the following: train on 2010–2016, test on 2017–February 2018.
 
 ## Dataset
-- [x] Data description and visualization (figures/tables as relevant).
+- Data description and visualization (figures/tables as relevant).
 
 ### Data description and visualization
 
@@ -143,7 +143,7 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 
 
 
-- [x] Observations of distributions, correlations, outlier detection, and data cleaning.
+- Observations of distributions, correlations, outlier detection, and data cleaning.
 
 ### Observations: distributions, correlations, outliers, and data cleaning
 
@@ -165,7 +165,14 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 
 **Correlations.**
 * The four numeric features (victim age, hour, month, day of week) show no strong correlation with each other.
+
+(With "Unknown Variables):
+
 ![alt text](image-2.png)
+
+(Without Unknown Variables):
+
+![alt text](image-14.png)
 
 | Row | Crime Type                                     | Feature                                         | Correlation | Absolute Correlation |
 |----:|------------------------------------------------|-------------------------------------------------|------------:|---------------------:|
@@ -185,7 +192,7 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 * Crimes with no person victim (mostly stolen vehicles) have blank victim sex/descent and placeholder ages. We removed them in one model because those placeholders would give away the answer and kept the values in another model for comparison purposes.
 * Victim ages of 0 or below were set to missing. Sex values X, H, and "-" and descent values "-" and X were set to missing. Missing values are filled in the pipeline with median for numbers and an "Unknown" category for text.
 
-- [x] Insights gained from EDA that inform next steps.
+- Insights gained from EDA that inform next steps.
 
 **Insights that shape the next steps.**
 - Place and victim attributes carry most of the significance. Time features show very little correlation with crime type on their own.
@@ -195,12 +202,12 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 ## Methodology
 
 ### Baseline method implementation
-- [x] Description of baseline model(s) attempted.
+- Description of baseline model(s) attempted.
 
 1. **Majority-class baseline.** Always predicts the most common training class (Battery – simple assault).
 2. **Decision tree.** Used a grid search over `max_depth` (6, 10, 14, 18) and `min_samples_leaf` (100, 1000). Five yearly time-based folds. The best setting was depth 18 with `min_samples_leaf` 100.
 
-- [x] Results: quantitative metrics and qualitative observations.
+- Results: quantitative metrics and qualitative observations.
 **Note: These results are  for the model that includes "Unknown" variables and that excludes the "Unknown" variable.
 
 | Model | CV accuracy | Train accuracy | Test accuracy | Test macro F1 | Test weighted F1 |
@@ -231,13 +238,13 @@ Decision tree accuracy by validation year: 2012: 42.6%, 2013: 42.8%, 2014: 40.9%
 * The weakest classes are **Misdemeanor vandalism** with an F1 of 0.16 and  recall of 10% and **Assault with deadly weapon** woth an F1 of 0.17 and a recall of 11%. The tree rarely predicts these, and they are usually labeled as something else.
 * The tree overfits a little as the training accuracy (43.8%) is higher than CV (41.3%) and test (39.5%).
 
-- [x] Discussion of results: What do baseline results reveal about the problem/data?
+- Discussion of results: What do baseline results reveal about the problem/data?
 
 * **There is a signal but it is weak.** 
 * **Macro F1 (35%) is lower than weighted F1 (37%).** The model does better on larger or specific classes and struggles with classes that look alike.
 * **Accuracy slowly declines in later years** This suggests crime patterns drift over time and that a model trained on the past gets a little worse the further ahead it predicts.
 
-- [x] Visual or tabular summaries as appropriate.
+- Visual or tabular summaries as appropriate.
 **Majority-Class Model**
 Report(Train):
 **Majority class training accuracy: 0.1511**
@@ -330,26 +337,27 @@ Results(test):
 * Decision Tree Model Confusion Matrix
 - Train
 Report:
-Decision Tree Training Accuracy: 0.5159
 
-Training Classification Report:
-                                                              precision    recall  f1-score   support
+**Decision tree training accuracy: 0.5159**
 
-              ASSAULT WITH DEADLY WEAPON, AGGRAVATED ASSAULT       0.47      0.22      0.30     58468
-                                    BATTERY - SIMPLE ASSAULT       0.39      0.27      0.32    130825
-                                                    BURGLARY       0.41      0.48      0.44     95185
-                                       BURGLARY FROM VEHICLE       0.53      0.88      0.66    107597
-                           INTIMATE PARTNER - SIMPLE ASSAULT       0.41      0.44      0.42     76893
-                                           THEFT OF IDENTITY       0.53      0.58      0.55     89756
-                          THEFT PLAIN - PETTY ($950 & UNDER)       0.40      0.55      0.46     93023
-VANDALISM - FELONY ($400 & OVER, ALL CHURCH VANDALISMS) 0114       0.57      0.36      0.44     62410
-                    VANDALISM - MISDEAMEANOR ($399 OR UNDER)       0.51      0.12      0.20     59977
-                                            VEHICLE - STOLEN       0.99      1.00      0.99     91716
+| Crime category                                          | Precision | Recall | F1-score |  Support |
+|---------------------------------------------------------|----------:|-------:|---------:|---------:|
+| Assault with deadly weapon, aggravated assault          |      0.47 |   0.22 |     0.30 |   58,468 |
+| Battery – simple assault                                |      0.39 |   0.27 |     0.32 |  130,825 |
+| Burglary                                                |      0.41 |   0.48 |     0.44 |   95,185 |
+| Burglary from vehicle                                   |      0.53 |   0.88 |     0.66 |  107,597 |
+| Intimate partner – simple assault                       |      0.41 |   0.44 |     0.42 |   76,893 |
+| Theft of identity                                       |      0.53 |   0.58 |     0.55 |   89,756 |
+| Theft plain – petty ($950 & under)                      |      0.40 |   0.55 |     0.46 |   93,023 |
+| Vandalism – felony ($400 & over, all church vandalisms) |      0.57 |   0.36 |     0.44 |   62,410 |
+| Vandalism – misdemeanor ($399 or under)                 |      0.51 |   0.12 |     0.20 |   59,977 |
+| Vehicle – stolen                                        |      0.99 |   1.00 |     0.99 |   91,716 |
+| **Accuracy**                                            |           |        |     0.52 |  865,850 |
+| **Macro avg**                                           |      0.52 |   0.49 |     0.48 |  865,850 |
+| **Weighted avg**                                        |      0.52 |   0.52 |     0.49 |  865,850 |
 
-                                                    accuracy                           0.52    865850
-                                                   macro avg       0.52      0.49      0.48    865850
-                                                weighted avg       0.52      0.52      0.49    865850
 ![alt text](image-7.png)
+
 - Test 
 Report:
 **Test accuracy: 0.4828**
@@ -420,20 +428,20 @@ Results (test):
 
 
 ### Improvements and other methods implementation
-- [x] Feature engineering, feature selection, high dimensionality mitigation. 
+- Feature engineering, feature selection, high dimensionality mitigation. 
 
 * **Feature engineering already done:** hour (from HHMM time), day of week, and month from the occurrence date. Year is left out so that test years are not unseen values.
 * **Feature selection:** we dropped columns that are mostly empty (Crime Code 2–4, Cross Street, Weapon, MO Codes), identifiers (DR Number, reporting district), and columns that are only known after the fact (status). We also removed the reported date from the inputs.
 * **Feature importance (XGBoost, preliminary):** summed over each original feature, premise type carried the most importance, then victim sex and descent, with area far behind and the time features each below 0.3%.
 * **High dimensionality:** premise type creates about 300 one-hot columns. We have not yet reduced this. The planned fix is to group rare premise types into an "Other" category.
 
-- [x] Potentially better fit model proposed here. Explain why is it a better fit. 
+- Potentially better fit model proposed here. Explain why is it a better fit. 
 
 We propose **XGBoost** as the main model, with Random Forest as a comparison.
 * Our inputs are mostly categorical with many levels and interactions.
 * Random Forest reduces the variance of a single deep tree by averaging many trees.
 * XGBoost builds trees one after another, each correcting the previous errors, so it can fit weaker patterns.
-- [x] Show implementation, hypertuning.  
+- Show implementation, hypertuning.  
 
 Both models use the same preprocessing pipeline and the same five yearly time-based folds as the baseline. Because the data is large (about 800,000 training rows), we used `RandomizedSearchCV` on small grids to keep computation low.
 
@@ -454,15 +462,15 @@ On this earlier data, XGBoost was the best model on every metric: about 1.98 poi
 
 > **Note.** The numbers in this last table come from the version of the pipeline that kept crimes with no person victim. Vehicle – Stolen was one of the classes and was predicted at F1 of 0.92–0.98, which increases accuracy and macro F1. 
 
-- [x] Propose what you will do in the remaining week. 
+- Propose what you will do in the remaining week. 
 
 1. **Rerun Random Forest and XGBoost on the cleaned dataset** (no person-less crimes, Robbery included) using the shared pipeline, and report them next to the baselines in one table.
 2. **Add finer location features** (latitude and longitude from the Location column, or reporting district), since location is important and currently we only use 21 areas.
 3. **Reduce premise dimensionality** by grouping rare premise types then compare against the full version.
-5. **Add the metrics top-3 accuracy and per-class results**
+4. **Add the metrics top-3 accuracy and per-class results**
 
 ## Teaming Strategy
-- [x] Individual team member contributions.
+- Individual team member contributions.
 
 | Name            | Contribution                          | Section(s) Authored / Tasks Completed |
 |-----------------|---------------------------------------|---------------------------------------|
@@ -472,15 +480,15 @@ On this earlier data, XGBoost was the best model on every metric: about 1.98 poi
 
 ## Mitigation Plan
 
-- [x] Key milestones or tasks to be completed by project end.
+- Key milestones or tasks to be completed by project end.
 - Finish model improvements, completely finalize Exploratory Data Analysis
 - Rerun Random Forest and XGBoost on the cleaned data, add location features, and add top-3 accuracy
-- [x] Who is responsible for each task?
+- Who is responsible for each task?
 - We are working according to a general outline, separately, and then combining the best of both notebooks after a discussion. 
 - Luis: data cleaning, EDA, baselines. Kelley: Random Forest, XGBoost, tuning, feature importance. Both: merging into the final notebook, slides, and recording.
-- [x] Timeline/checkpoints to ensure on-time submission.
+- Timeline/checkpoints to ensure on-time submission.
 - Finish final notebook by by 11/24
 - Work and finish slides and record by 11/30
-- [x] What if you fail? 
+- What if you fail? 
 - If we fail we will try to see if the data can be further cleaned to reduce garbage in-garbage out. If further cleaning can not be done, then the objective for the project will be adjusted to work with the dataset. 
 
