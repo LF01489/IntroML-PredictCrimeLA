@@ -146,6 +146,8 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 
 - Crime per year:
 
+![Screenshot](/images/cleaned_Luis/01_exploring-the-data.png)
+
 ![alt text](image.png)
 
 - Top ten crimes (excluding data with "Unknown" Attributes):
