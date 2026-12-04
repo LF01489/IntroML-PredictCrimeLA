@@ -11,8 +11,12 @@
     - Finalized presentation slides and support files.
 
 ## 1. Title & Team Information
-- Project Title
-- Team Member Names, NetIDs, and assigned roles
+- Project Title: Predicting Crime Types in Los Angeles
+
+| Name | NetID | Role |
+|---|---|---|
+| Luis Flores | laf129 | Baseline Lead and Data Cleaning |
+| Kelley Jenkins | mnt61 | Model Improvement Lead |
 
 ## 2. Abstract
 - Expanded abstract reflecting instructor feedback
@@ -21,7 +25,25 @@
 - Police departments send patrols to areas with a high overall crime rate, but if the goal is to reduce one specific type of crime, like assault, the areas with a generally high crime rate may not be where the assaults are actually occurring. This wastes resources and unnecessarily over-polices residents. We want to predict what type of crime in Los Angeles is likely to occur, using what is known ahead of time: the location of the crime, the time of day, the day of week, the month and the attributes of the victim. Additionally, we would like to see if there can even be a strong prediction for guessing locations where certain types of crimes occur. To achieve this we will use the LA crime dataset from OpenML (1.5+ million reported crimes from 2010 to 2018, 25 attributes, about 14.6 million numeric values). The data is very noisy so we will clean the noise, build baselines using majority class and decision tree models and then improve the model using random forest and extreme gradient boosting (XGBoost). The majority class in the modeling data is Battery - simple assault at roughly 15.7% of the crimes. We will compare simple baselines with stronger models using accuracy, top-3 accuracy, f-score, and actual police reports of crime types in the given areas. We will then run a experiment using XGBoost without Victim Descent to check if removing sensitive demographic features hurts performance or improves fairness and without Premise Code to verify how much the model relies on premise leakage versus genuine spatio-temporal patterns. If crime type can be predicted, police departments could target patrols to specific crimes instead of the general crime areas.
 
 ## 3. Problem Statement
-- Clarify problem scope, importance, and how understanding of the dataset/task evolved since your proposal
+
+- **Problem:** Given a crime's location, time and victim attributes, predict which of the 10 most common crime types it is, this is a 10 class classification problem. Models are always trained on past crimes and tested on future ones.
+
+- **Why it matters:** A crime-specific predicition would let a department match patrols to a crime it wants to reduce rather than a general crime, could use resources better and reduce over-policing. Top-3 accuracy is very relevant since a dispatcher can prepare a short list of likely crimes rather than just do one.
+
+- **How our understanding changed since the proposal**
+1. **Time-based validation:**
+    * Cross-validation uses 5 expanding window folds
+    * Final test set (Jan 2017- Feb 2018) is used once, at the end.
+    * Crime is used for training only if it was also **reported** before the cutoff.
+2. **Leak in the victim fields:**
+    * 99.8% of stolen vehicle reports have no victim sex or descent, most likely due the victim being a car not a person.
+    * Once imputed as "Unknown", this identifies stolen vehicles almost perfectly.
+    * We removed crimes with no person victim before choosing the 10 classes, robbery replaced stolen vehicles in the top-10 most common crime types.
+3. **Hidden noise:** Dataset description warns about (0, 0) locations and rounded addresses but we also found
+   * placeholder victim ages;
+   * default times: 32.1% of identity thefts are recorded at exactly 12:00;
+   * mostly-empty columns
+4. **Premise is a strong feature.** Type of place is the strongest indicator for most crime types, but some nearly reveal the answer. We therefore test the best model without it as comparison.
 
 ## 4. Dataset Exploration
 - Description of the dataset: source, key features, unique challenges (imbalance, missing values)
@@ -126,7 +148,7 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 
 ![alt text](image.png)
 
-- Top ten crimes (excluding data with "Unkown Attributes):
+- Top ten crimes (excluding data with "Unknown" Attributes):
 
 ![alt text](image-13.png)
 
@@ -190,6 +212,32 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 - Description and implementation of initial models
 - Results: quantitative metrics and brief interpretation
 
+**Models.**
+* **Majority class (`DummyClassifier`):** always predicts the most common crime in the training years, battery – simple assault. It is the floor any useful model must beat.
+* **Decision tree (`DecisionTreeClassifier`):**
+  * **Inputs:** 8 features. Numeric: hour, day of week, month, victim age. Categorical: area, victim sex, victim descent, premise.
+  * **Preprocessing:** numeric features use `SimpleImputer(strategy='median')`. Categorical features use `SimpleImputer(strategy='constant', fill_value='Unknown')` followed by `OneHotEncoder(handle_unknown='ignore')`.
+  * **Tuning:** `GridSearchCV` over the 5 time-based folds, with `max_depth` in [6, 10, 14, 18] and `min_samples_leaf` in [100, 1000], scored by accuracy.
+
+**Cross-validation folds:**
+ 
+| Validate on | Train on | Training crimes | Validation crimes |
+|---|---|---|---|
+| 2012 | 2010–2011 | 232,921 | 119,644 |
+| 2013 | 2010–2012 | 352,219 | 113,823 |
+| 2014 | 2010–2013 | 466,422 | 113,054 |
+| 2015 | 2010–2014 | 580,100 | 121,049 |
+| 2016 | 2010–2015 | 701,997 | 120,547 |
+ 
+**Results.** Best tree: `max_depth` 18, `min_samples_leaf` 100.
+
+| Model | CV accuracy | Training accuracy | Test accuracy | Top-3 accuracy | Test macro F1 | Test weighted F1 |
+|---|---|---|---|---|---|---|
+| Majority class | 0.1550 | 0.1582 | 0.1513 | 0.4005 | 0.0263 | 0.0398 |
+| Decision tree | 0.4129 | 0.4377 | 0.3950 | 0.7145 | 0.3482 | 0.3654 |
+
+
+
 ### Improved Methods
 - Feature engineering, selection, high-dimensionality handling
 - New or tuned models, implementation details with rationale
@@ -198,6 +246,77 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 ## 6. Experimental Results and Comparative Analysis
 - Tabular and visual summaries of model performance
 - Comparative charts showing before/after improvements
+
+### All models with the original features
+
+| Model | CV accuracy | Training accuracy | Test accuracy | Top-3 accuracy | Test macro F1 | Test weighted F1 |
+|---|---|---|---|---|---|---|
+| Majority class | 0.1550 | 0.1582 | 0.1513 | 0.4005 | 0.0263 | 0.0398 |
+| Decision tree | 0.4129 | 0.4377 | 0.3950 | 0.7145 | 0.3482 | 0.3654 |
+| Random forest | 0.4089 | 0.4252 | 0.3981 | 0.7232 | 0.3309 | 0.3567 |
+| XGBoost | 0.4382 | 0.4546 | 0.4199 | 0.7450 | 0.3724 | 0.3915 |
+ 
+### All models with the new location and time features (final comparison)
+ 
+All four models use the same features. The tree and forest keep their tuned settings, and XGBoost uses its best settings.
+ 
+| Model | CV accuracy | Training accuracy | Test accuracy | Top-3 accuracy | Test macro F1 | Test weighted F1 |
+|---|---|---|---|---|---|---|
+| Majority class | 0.1550 | 0.1582 | 0.1513 | 0.4005 | 0.0263 | 0.0398 |
+| Decision tree | 0.4260 | 0.4586 | 0.4061 | 0.7218 | 0.3691 | 0.3861 |
+| Random forest | 0.4335 | 0.4616 | 0.4200 | 0.7307 | 0.3614 | 0.3853 |
+| **XGBoost** | **0.4571** | **0.4761** | **0.4366** | **0.7548** | **0.3924** | **0.4115** |
+
+*Figure: Comparative Analysis bar chart (CV, training, test, and top-3 accuracy) from the notebook.*
+
+### Before vs after the new features (test set)
+ 
+| Model | Test accuracy (before → after) | Top-3 (before → after) | Macro F1 (before → after) |
+|---|---|---|---|
+| Decision tree | 39.5% → 40.6% (+1.1) | 71.5% → 72.2% | 0.348 → 0.369 |
+| Random forest | 39.8% → 42.0% (+2.2) | 72.3% → 73.1% | 0.331 → 0.361 |
+| XGBoost | 42.0% → 43.7% (+1.7) | 74.5% → 75.5% | 0.372 → 0.392 |
+
+**Findings:**
+* **XGBoost with the new features is the best model:** 43.7% test accuracy, 75.5% top-3 accuracy, and macro F1 0.392.
+* **Top-3 accuracy is much higher accuracy than accuracy for every model.** For a dispatch tool, the XGBoosts short list contains the right crime about 3 times out of 4 (75.5% top-3).
+
+### Experiments with the best model (XGBoost + new features)
+ 
+| Model | Test accuracy | Top-3 accuracy | Macro F1 | Weighted F1 |
+|---|---|---|---|---|
+| XGBoost + new features | 0.4366 | 0.7548 | 0.3924 | 0.4115 |
+| Without victim descent | 0.4296 | 0.7489 | 0.3833 | 0.4028 |
+| Without premise | 0.2902 | 0.5913 | 0.2445 | 0.2617 |
+ 
+* **Without victim descent:** accuracy drops only 0.7 points and top-3 by 0.6. The model barely depends on this sensitive feature, so it can be removed at a small accuracy cost.
+* **Without premise:** accuracy falls 14.6 points, to 29.0%. Premise drives much of the model.
+
+**Fairness check: test accuracy by victim descent.**
+ 
+| Victim descent | Crimes | With descent | Without descent | Change |
+|---|---|---|---|---|
+| H (Hispanic) | 56,487 | 0.4257 | 0.4189 | −0.0067 |
+| W (White) | 35,575 | 0.4770 | 0.4735 | −0.0035 |
+| B (Black) | 26,411 | 0.3790 | 0.3718 | −0.0072 |
+| O (Other) | 15,190 | 0.4804 | 0.4724 | −0.0080 |
+| A (Other Asian) | 4,426 | 0.5219 | 0.4966 | −0.0253 |
+| Other codes | 3,798 | 0.3478 | 0.3302 | −0.0176 |
+
+### Error analysis
+ 
+* **Misdemeanor vs felony vandalism.**
+  * The two classes are defined by the dollar amount of damage, which no feature captures. They happen at the same premises, at the same times, to similar victims.
+* **Assault types overlap.** Simple assault, intimate partner assault, and assault with a deadly weapon differ by the victim–offender relationship and whether a weapon was used, and both are excluded because they describe the crime itself.
+* **Street crimes default to burglary from vehicle.** It is the most common crime at streets and parking lots, so uncertain street crimes (robbery, assault with a deadly weapon) are often predicted as it.
+
+### Ethics: bias risks in predictive policing
+
+* **Feedback loop.**
+  * The data covers *reported* crimes not crimes overall.
+  * A model trained on it can send more patrols to the same places, which then produces more reports there. Could result in over-policing
+  * **Victim descent is sensitive.** Using race or ethnicity to direct policing can result in tagerting particular communities. Removing it only costs 0.7 points so a real tool should leave it out.
+  * **Errors have consequences.** At 44% accuracy, the model should support human judgement with top-3 suggestions, not replace it.
 
 ## 7. Team Contributions
 | Name            | Contribution                          | Section(s) Authored / Tasks Completed |
