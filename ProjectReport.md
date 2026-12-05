@@ -249,7 +249,7 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 ![Screenshot](/images/cleaned_Luis/07_decision-tree-test-set-metrics-confusion.png)
 
 - Majority Class Training Confusion Matrix
-
+![Screenshot](/images/cleaned_Luis/08.1_Majority_Class_Train_Confusion_Matrix.png)
 
 - Majority Class Testing Confusion Matrix
 ![Screenshot](/images/cleaned_Luis/08_majority-class-test-set-metrics-confusio.png)
