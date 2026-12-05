@@ -22,11 +22,11 @@
 - Expanded abstract reflecting instructor feedback
 - Motivation for project choice
 
-- Police departments send patrols to areas with a high overall crime rate, but if the goal is to reduce one specific type of crime, like assault, the areas with a generally high crime rate may not be where the assaults are actually occurring. This wastes resources and unnecessarily over-polices residents. We attempt to predict what type of crime in Los Angeles is likely to occur, using where and when the crime happened, the premise of the occured crime, and victim attributes. The LA crime dataset from OpenML (1.5+ million reported crimes from 2010 to 2018, 25 attributes, about 14.6 million numeric values) was utililized for this task. The data was very noisy so we cleaned placeholder values, removed reports with no personal victim, after finding this feature leaked the label of Stolen Vehicle, and predicted the 10 most common crime types. Models were trained using on the years 2010-2016 and tested from the time period January 2017 - Feburary 2018. Time-based cross-validation was used for tuning. A majority class baseline (guessed only Battery - simple assault) identified roughly 15.7% (test accuracy) of the crimes and a tuned decision tree baseline reached 39.5%. Random forest and XGBoost, with added experiments such as time features, improved on both baseline models. XGBoost was the best model, with the highest metrics across the board: 43.7% accuracy, 75.5% top 3 accuracy, and macro-F1 of 0.392. Premise type drives the predictions as removing this feature lowered accuracy by 14.6 percentage points. To check bias, victim descent was removed. Bias was not seen in this project as the removal of victim descent only lowered accuracy by 0.7 points. We conclude that this model can be effective as a supportive tool alongside human judgement but should never be used as the sole determinant. 
+- Police departments send patrols to areas with a high overall crime rate, but if the goal is to reduce one specific type of crime, like assault, the areas with a generally high crime rate may not be where the assaults are actually occurring. This wastes resources and unnecessarily over-polices residents. We attempt to predict what type of crime in Los Angeles is likely to occur, using where and when the crime happened, the premise of the occured crime, and victim attributes. The LA crime dataset from OpenML (1.5+ million reported crimes from 2010 to 2018, 25 attributes, about 14.6 million numeric values) was utililized for this task. The data was very noisy so we cleaned placeholder values, removed reports with no personal victim (i.e.e no victim sex or victim descent features.), after finding this feature leaked the label of Stolen Vehicle, and predicted the 10 most common crime types. Models were trained using on the years 2010-2016 and tested from the time period January 2017 - Feburary 2018. Time-based cross-validation was used for tuning. A majority class baseline (guessed only Battery - simple assault) identified roughly 15.7% (test accuracy) of the crimes and a tuned decision tree baseline reached 39.5%. Random forest and XGBoost, with added experiments such as time features, improved on both baseline models. XGBoost was the best model, with the highest metrics across the board: 43.7% accuracy, 75.5% top 3 accuracy, and macro-F1 of 0.392. Premise type drives the predictions as removing this feature lowered accuracy by 14.6 percentage points. To check bias, victim descent was removed. Accuracy for Black victims decreased by 10.2%. This indicates bias may be a consideration in this model. We conclude that this model can be effective as a supportive tool alongside human judgement but should never be used as the sole determinant. 
 
 ## 3. Problem Statement
 
-- **Problem:** Given a crime's location, time and victim attributes, predict which of the 10 most common crime types it is, this is a 10 class classification problem. Models are always trained on past crimes and tested on future ones.
+- **Problem:** Given a crime's location, time and victim attributes, our models classify the type of a reported incident from its location, time, premise, and victim attributes. The models can show how much of  a crime type can be inferred from the characteristics of an incident. This is a 10 class classification problem. Models are always trained on past crimes and tested on future ones.
 
 - **Why it matters:** A crime-specific predicition would let a department match patrols to a crime it wants to reduce rather than a general crime, could use resources better and reduce over-policing. Top-3 accuracy is very relevant since a dispatcher can prepare a short list of likely crimes rather than just do one.
 
@@ -266,22 +266,41 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 - New or tuned models, implementation details with rationale
 - Comparative analysis of baseline vs. improved methods
 
+- The baseline results and error analysis pointed to the follwing weaknesses:
+    - The 21 LAPD areas lump together very different neighborhoods. Crime types are drastically different in neighborhoods. Having neighborhoods lumped together provides a blury picture to actual crime for neighborhoods.
+    - Time features were weak in the raw format. Humans know that the time 23:59 and 00:00 are right beside each other, but a model cannot differentiate this difference. 
+    - A singular tree overfits ans is not very stable. The decisions tree had a relativly larger training accuracy compared to its validation accuracy. Additionally, a singular tree can not combine many weak signals very well.
+
+- **Feature Engineering:**
+    - **Location Features:** Latitude and longitude were parsed from the location field. (0,0) coordinates are used as a missing-value placeholder and were set to missing.
+    - **K-Means Zones:** Coordinates were grouped into 50 neighborhood-sized zones using K-Means. The cluster was fit on the training years only and then applied to the test years. Crimes with missing coordinates get the category "Unknown"
+    - **Cyclical encoding:** Hour, day of the week, and month were converted to a sone and cosine pair so that the end of a cycle is close to its beginning. For example, 11:00 PM is close to 1:00 AM. 
+    - **Weekend and Nightlife Indicators:** Saturday and Sunday were explicitly identified with a variable. Additionally, nighttime was identified.
+    - **Default-Time Flags:** Some records use placeholder times. We add noon and on-the-hour indicators. A placeholder time is useful for us as some crimes get a default time if they are reported over the phone.
+
+- **Feature Set:** We tested each group of new features with XGBoost on the most recent validation fold. 
+
+| Feature set | 2016 accuracy | 2016 top-3 |
+|---|---|---|
+| Original features | 0.4204 | 0.7453 |
+| Original features + Location (lat/lon, K-Means zones) | 0.4239 | 0.7462 |
+| Original features + Time: cyclical and weekend/night only | 0.4206 | 0.7459 |
+| Original features + Time (cyclical, weekend/night, default times) | 0.4350 | 0.7548 |
+| **+ Location + Time** | **0.4378** | **0.7562** |
+
+- **High Dimensionality Handling:** Premise description has many categories. One-hot encoding turns these categories into a matrix. We relied on a tree-based model because they split on one indicator at a time and can handel high dimensional inputs. Additioanlly, K-Means itself is a dimensionality reduction tool for location, as two coordinates become a single category.
+
+- **Models and Tuning:** Random forest was chosen as this model averages many decorrelated trees, which reduces the variance and overfitting of a single tree. Additionally, XGBoost was used. XGBoost builds trees one after another with each increment correcting the previous errors. We used multi:softprob in order to produce class probabilities as outputs. 
+
+| Model | Tuning | Best settings |
+|---|---|---|
+| **Random forest** | `RandomizedSearchCV`, `n_iter=2`, 5 time-based folds. Grid: `n_estimators` [50, 100], `max_depth` [12, 20], `min_samples_leaf` [20], `max_features` ['sqrt'] | `n_estimators` 100, `max_depth` 20, `min_samples_leaf` 20, `max_features` sqrt |
+| **XGBoost** | `RandomizedSearchCV`, `n_iter=4`, 5 time-based folds. Grid: `n_estimators` [100, 200], `max_depth` [4, 6], `learning_rate` [0.05, 0.1], `subsample` 0.8, `colsample_bytree` 0.8, `min_child_weight` 5 | `n_estimators` 200, `max_depth` 6, `learning_rate` 0.1, `subsample` 0.8, `colsample_bytree` 0.8, `min_child_weight` 5 |
+
 **Feature selection.**
 * We kept only inputs that are known before a crime happens (Area, Premise, Victim Sex, Victim Descent, Victim Age, Hour, Day of week, Month) and dropped columns that are mostly empty or describe the crime itself
 * We tested removing victim descent (a sensitive feature) and premise (a near-leak) from the best model.
 
-**Feature engineering**
-* **Location:**
-    * latitude and longitude parsed from the Location column, with (0, 0) set to missing first and then imputed;
-    * K-means clustering into 50-neighborhood-sized zones, fit on the training years only, which gives sharper boundaries than the 21 areas.
-* **Time:**
-    * Cyclical encoding (sin and cos) of hour, day of week, and month
-    * interactions: weekend, night (8 PM - 4 AM), weekend $x$ night, and weekend $x$ hour;
-    * default-time flags: recorded at exactly 12:00, 00:01, or on the hour.
-
-**High-dimensionality handling.**
-* One-hot encoding premise (about 300 types), the 21 areas, and victim codes already gives several hundred sparse columns.
-* Instead of adding 1,281 reporting district columns, location uses latitude, longitude, and 50 K-Means zones (about 52 columns).
 
 ## 6. Experimental Results and Comparative Analysis
 - Tabular and visual summaries of model performance
@@ -369,6 +388,10 @@ All four models use the same features. The tree and forest keep their tuned sett
 - Planned remaining tasks for final week, responsibilities, and checkpoints
 - Plan if data/tasks/models require change or team dynamics shift
 
+**Potential Future Contributions:** 
+- Widen the hyperparameter search and class weighting for the weaker crime types.
+- Group similar crime types together to see if a we can get a broad idea of crime types for a specific area.
+- Train a model that only considers location and time in order to see if we can accurately predict crimes in real-time. 
 ## 9. References & Links
 - Cite all data sources, packages, and relevant literature
 
