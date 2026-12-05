@@ -148,11 +148,10 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 
 ![Screenshot](/images/cleaned_Luis/01_exploring-the-data.png)
 
-![alt text](image.png)
 
 - Top ten crimes (excluding data with "Unknown" Attributes):
 
-![alt text](image-13.png)
+![Screenshot](/images/cleaned_Luis/02_target-keep-the-10-most-common-crime-typ.png)
 
 
 
@@ -178,9 +177,7 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 **Correlations.**
 * The four numeric features (victim age, hour, month, day of week) show no strong correlation with each other.
 
-(Without Unknown Variables):
-
-![alt text](image-14.png)
+![Screenshot](/images/cleaned_Luis/03_correlation-heatmap-is-is-created-we-are.png)
 
 | Row | Crime Type                                     | Feature                                         | Correlation | Absolute Correlation |
 |----:|------------------------------------------------|-------------------------------------------------|------------:|---------------------:|
@@ -239,11 +236,52 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 | Decision tree | 0.4129 | 0.4377 | 0.3950 | 0.7145 | 0.3482 | 0.3654 |
 
 
+- Baseline Decision Tree CV Accuracy Heatmap
+![Screenshot](/images/cleaned_Luis/04_baseline-decision-tree-classifier.png)
+
+- Decision Tree Max Depth Train vs Validation
+![Screenshot](/images/cleaned_Luis/05_baseline-decision-tree-classifier.png)
+
+- Decision Tree Training Confusion Matrix
+![Screenshot](/images/cleaned_Luis/06_decision-tree-train-set-metrics-confusio.png)
+
+- Decision Tree Test Confusion Matrix
+![Screenshot](/images/cleaned_Luis/07_decision-tree-test-set-metrics-confusion.png)
+
+- Majority Class Training Confusion Matrix
+![Screenshot](/images/cleaned_Luis/08.1_Majority_Class_Train_Confusion_Matrix.png)
+
+- Majority Class Testing Confusion Matrix
+![Screenshot](/images/cleaned_Luis/08_majority-class-test-set-metrics-confusio.png)
+
+*Figures: decision tree tuning heatmap, train-vs-validation accuracy by depth, and confusion matrixes (from the notebook).*
+
+**Interpretation.**
+* Decision tree is more than 2.5 times as accurate as the majority class (39.5% vs 15.1%), and the true crime is among its top 3 guesses 71.5% of the time.
+* **Crimes tied to a distinctive place are easy:** burglary from vehicle (streets, parking lots) and theft of identity (residences, default report times).
+* **Crimes that can happen anywhere are hard:** violent crimes look alike in place, time, and victim, and the two vandalism classes differ only by dollar amount.
 
 ### Improved Methods
 - Feature engineering, selection, high-dimensionality handling
 - New or tuned models, implementation details with rationale
 - Comparative analysis of baseline vs. improved methods
+
+**Feature selection.**
+* We kept only inputs that are known before a crime happens (Area, Premise, Victim Sex, Victim Descent, Victim Age, Hour, Day of week, Month) and dropped columns that are mostly empty or describe the crime itself
+* We tested removing victim descent (a sensitive feature) and premise (a near-leak) from the best model.
+
+**Feature engineering**
+* **Location:**
+    * latitude and longitude parsed from the Location column, with (0, 0) set to missing first and then imputed;
+    * K-means clustering into 50-neighborhood-sized zones, fit on the training years only, which gives sharper boundaries than the 21 areas.
+* **Time:**
+    * Cyclical encoding (sin and cos) of hour, day of week, and month
+    * interactions: weekend, night (8 PM - 4 AM), weekend $x$ night, and weekend $x$ hour;
+    * default-time flags: recorded at exactly 12:00, 00:01, or on the hour.
+
+**High-dimensionality handling.**
+* One-hot encoding premise (about 300 types), the 21 areas, and victim codes already gives several hundred sparse columns.
+* Instead of adding 1,281 reporting district columns, location uses latitude, longitude, and 50 K-Means zones (about 52 columns).
 
 ## 6. Experimental Results and Comparative Analysis
 - Tabular and visual summaries of model performance
@@ -270,6 +308,8 @@ All four models use the same features. The tree and forest keep their tuned sett
 | **XGBoost** | **0.4571** | **0.4761** | **0.4366** | **0.7548** | **0.3924** | **0.4115** |
 
 *Figure: Comparative Analysis bar chart (CV, training, test, and top-3 accuracy) from the notebook.*
+
+![Screenshot](/images/cleaned_Luis/14_Comparative_Analysis_All_Models.png)
 
 ### Before vs after the new features (test set)
  
@@ -331,6 +371,15 @@ All four models use the same features. The tree and forest keep their tuned sett
 
 ## 9. References & Links
 - Cite all data sources, packages, and relevant literature
+
+* **Dataset:** OpenML Dataset, Los Angeles crime data 2010-2018:
+<https://www.openml.org/search?type=data&status=active&id=46894&sort=runs>
+
+* **Packages:**
+
+* **Code Repository:**
+<https://github.com/LF01489/IntroML-PredictCrimeLA>
+
 
 ## 10. Submission Checklist
 - [ ] Expanded project proposal with feedback integrated
