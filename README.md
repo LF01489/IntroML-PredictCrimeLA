@@ -29,8 +29,7 @@ IntroML-PredictCrimeLA/
 ├── data/
 │   └── dataset_.arff          # LA crime dataset (about 390 MB, stored with Git LFS)
 ├── images/
-│   ├── cleaned_Luis/          # Figures from Luis_Code.ipynb (final results, used in the report)
-│   └── original_Kelley/       # Figures from Kelley's earlier notebook
+│   └── cleaned_Luis/          # Figures from Luis_Code.ipynb (final results, used in the report)
 ├── Project_Code.ipynb         # Notebook containing final code for project
 ├── PredictCrimeTypes_Final.pptx # PowerPoint for project
 ├── .gitattributes             # Git LFS settings for the .arff data file
