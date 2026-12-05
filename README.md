@@ -19,10 +19,10 @@ The data is the LAPD crime dataset from [OpenML (dataset 46894)](https://www.ope
 ## Repository structure
 
 ```
-IntroML-PredictCrimeLA/
-├── Luis_Code.ipynb            # MAIN NOTEBOOK: final cleaned pipeline, all models, experiments, comparative analysis
-├── Kelley_Code.ipynb          # Kelley's working notebook (first random forest / XGBoost runs)
-├── File_Code.ipynb            # Earlier combined notebook (before crimes with no person victim were removed)
+IntroML-PredictCrimeLA/         
+├── Individual_Notebooks.ipynb  
+│   ├── Luis_Code.ipynb        # Luis working notebook (Note: We both started working from this after project progress)
+│   └── Kelley_Code.ipynb      # Kelley's working notebook (first random forest / XGBoost runs)      
 ├── Project Proposal.ipynb     # Project proposal
 ├── Project_Progress.ipynb     # Progress report
 ├── ProjectReport.md           # Final project report
@@ -31,12 +31,13 @@ IntroML-PredictCrimeLA/
 ├── images/
 │   ├── cleaned_Luis/          # Figures from Luis_Code.ipynb (final results, used in the report)
 │   └── original_Kelley/       # Figures from Kelley's earlier notebook
-├── notebook_images.zip        # Zipped copy of the notebook figures
+├── Project_Code.ipynb         # Notebook containing final code for project
+├── PredictCrimeTypes_Final.pptx # PowerPoint for project
 ├── .gitattributes             # Git LFS settings for the .arff data file
 └── .gitignore
 ```
 
-**To reproduce the final results, run `Luis_Code.ipynb`.** The other notebooks are earlier versions, kept for reference. `File_Code.ipynb` and `images/original_Kelley/` come from runs that still included crimes with no person victim, so their accuracies are higher than the final ones and should not be compared with them.
+**To reproduce the final results, run `Project_Code.ipynb`.** The other notebooks are earlier versions, kept for reference.
 
 ---
 
@@ -103,7 +104,7 @@ The notebook also has a `%pip install xgboost` cell, so XGBoost is installed aut
    jupyter notebook
    ```
    You can also open the folder in VS Code and select the `.venv` Python kernel.
-2. Open **`Luis_Code.ipynb`**.
+2. Open **`Project_Code.ipynb`**.
 3. Run all cells from top to bottom (**Kernel → Restart & Run All**). Later cells use variables from earlier ones, so run them in order.
 
 **The notebook reads the data from `data/dataset_.arff`**, a path relative to the repository folder. Start Jupyter from the repository folder, or change `path` in the imports cell.
