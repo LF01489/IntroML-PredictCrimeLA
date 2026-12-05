@@ -349,10 +349,15 @@ All four models use the same features. The tree and forest keep their tuned sett
 | Other codes | 3,798 | 0.3478 | 0.3302 | −0.0176 |
 
 **Per-class precision / recall / F1, and F1 by model:**
+![Screenshot](/images/cleaned_Luis/16_XGBoost_Precision_Recall_F1_per_Crime_Type.png)
+![Screenshot](/images/cleaned_Luis/17_F1_per_Crime_Type_by_Model.png)
 
 **Accuracy by month across the test period:**
+![Screenshot](/images/cleaned_Luis/18_Test_Accuracy_by_Month.png)
+
 
 **Feature importance of the final model (with the new features):**
+![Screenshot](/images/cleaned_Luis/19_Final_Model_Feature_Importance.png)
 
 
 ### Error analysis
