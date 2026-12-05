@@ -2,7 +2,7 @@
 
 **CS 4347 Introduction to Machine Learning, Fall 2026, group project**
 
-Luis Flores (laf129) · Kelley Jenkins (mnt61)
+Luis Flores · Kelley Jenkins 
 
 We predict which of the 10 most common crime types a crime in Los Angeles is, using only information known ahead of time:
 
@@ -26,6 +26,7 @@ IntroML-PredictCrimeLA/
 ├── Project Proposal.ipynb     # Project proposal
 ├── Project_Progress.ipynb     # Progress report
 ├── ProjectReport.md           # Final project report
+├── requirements.txt           # Needed environments
 ├── data/
 │   └── dataset_.arff          # LA crime dataset (about 390 MB, stored with Git LFS)
 ├── images/
