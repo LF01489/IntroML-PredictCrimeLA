@@ -399,6 +399,12 @@ All four models use the same features. The tree and forest keep their tuned sett
 <https://www.openml.org/search?type=data&status=active&id=46894&sort=runs>
 
 * **Packages:**
+* pandas: <https://pandas.pydata.org>
+* NumPy: <https://numpy.org>
+* Matplotlib: <https://matplotlib.org>
+* seaborn: <https://seaborn.pydata.org>
+* scikit-learn: <https://scikit-learn.org>
+* XGBoost: <https://xgboost.readthedocs.io>
 
 * **Code Repository:**
 <https://github.com/LF01489/IntroML-PredictCrimeLA>
