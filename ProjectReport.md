@@ -1,3 +1,4 @@
+# Project Report
 ## 1. Title & Team Information
 - Project Title: Predicting Crime Types in Los Angeles
 
