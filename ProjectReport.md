@@ -1,15 +1,3 @@
-# Project Report & Presentation Submission Guide
-
-## Required Submission Elements:
-- Each team member must upload all files to Canvas.
-- Your submission must include: 
-    - Expanded project proposal sections (with integrated instructor comments).
-    - Exploratory Data Analysis (EDA) results and visualizations.
-    - Baseline model implementation and results analysis.
-    - Model improvement strategies, implementation, and results.
-    - Individual contributions, milestones, next-week plan, and mitigation steps.
-    - Finalized presentation slides and support files.
-
 ## 1. Title & Team Information
 - Project Title: Predicting Crime Types in Los Angeles
 
@@ -19,8 +7,6 @@
 | Kelley Jenkins | mnt61 | Model Improvement Lead |
 
 ## 2. Abstract
-- Expanded abstract reflecting instructor feedback
-- Motivation for project choice
 
 - Police departments send patrols to areas with a high overall crime rate, but if the goal is to reduce one specific type of crime, like assault, the areas with a generally high crime rate may not be where the assaults are actually occurring. This wastes resources and unnecessarily over-polices residents. We attempt to predict what type of crime in Los Angeles is likely to occur, using where and when the crime happened, the premise of the occured crime, and victim attributes. The LA crime dataset from OpenML (1.5+ million reported crimes from 2010 to 2018, 25 attributes, about 14.6 million numeric values) was utililized for this task. The data was very noisy so we cleaned placeholder values, removed reports with no personal victim (i.e.e no victim sex or victim descent features.), after finding this feature leaked the label of Stolen Vehicle, and predicted the 10 most common crime types. Models were trained using on the years 2010-2016 and tested from the time period January 2017 - Feburary 2018. Time-based cross-validation was used for tuning. A majority class baseline (guessed only Battery - simple assault) identified roughly 15.7% (test accuracy) of the crimes and a tuned decision tree baseline reached 39.5%. Random forest and XGBoost, with added experiments such as time features, improved on both baseline models. XGBoost was the best model, with the highest metrics across the board: 43.7% accuracy, 75.5% top 3 accuracy, and macro-F1 of 0.392. Premise type drives the predictions as removing this feature lowered accuracy by 14.6 percentage points. To check bias, victim descent was removed. Accuracy for Black victims decreased by 10.2%. This indicates bias may be a consideration in this model. We conclude that this model can be effective as a supportive tool alongside human judgement but should never be used as the sole determinant. 
 
@@ -46,9 +32,6 @@
 4. **Premise is a strong feature.** Type of place is the strongest indicator for most crime types, but some nearly reveal the answer. We therefore test the best model without it as comparison.
 
 ## 4. Dataset Exploration
-- Description of the dataset: source, key features, unique challenges (imbalance, missing values)
-- EDA: statistical summaries, visualizations, and key observations
-- Insights from EDA guiding model choices
 
 - 25 attributes, about 14.6 million numeric values
 - Link to Dataset on OpenML:
@@ -204,12 +187,15 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 - Placeholder or blank victim fields can leak the label.
 - Location is only 21 areas. We can group together other location features to make more areas.
 
+**Crime Type by Hour:**
+
+
+
+**Victim Age by Crime Type:**
 
 ## 5. Methodology
 
 ### Baseline Approach
-- Description and implementation of initial models
-- Results: quantitative metrics and brief interpretation
 
 **Models.**
 * **Majority class (`DummyClassifier`):** always predicts the most common crime in the training years, battery – simple assault. It is the floor any useful model must beat.
@@ -303,8 +289,6 @@ https://www.openml.org/search?type=data&status=active&id=46894&sort=runs
 
 
 ## 6. Experimental Results and Comparative Analysis
-- Tabular and visual summaries of model performance
-- Comparative charts showing before/after improvements
 
 ### All models with the original features
 
@@ -364,6 +348,13 @@ All four models use the same features. The tree and forest keep their tuned sett
 | A (Other Asian) | 4,426 | 0.5219 | 0.4966 | −0.0253 |
 | Other codes | 3,798 | 0.3478 | 0.3302 | −0.0176 |
 
+**Per-class precision / recall / F1, and F1 by model:**
+
+**Accuracy by month across the test period:**
+
+**Feature importance of the final model (with the new features):**
+
+
 ### Error analysis
  
 * **Misdemeanor vs felony vandalism.**
@@ -385,35 +376,25 @@ All four models use the same features. The tree and forest keep their tuned sett
 | Luis Flores | Baseline lead and data cleaning. Loaded and standardized the data, cleaned placeholder values, removed crimes with no person victim, built the time-based split and cross-validation, and ran the majority-class and decision tree baselines with their evaluation. | Data cleaning, EDA, baseline models and evaluation |
 | Kelley Jenkins | Model improvement lead. Built the Random Forest and XGBoost models with randomized hyperparameter search, the model comparison table, and the feature-importance analysis. | Improvement models, model comparison, feature importance |
 ## 8. Next Steps & Mitigation Plan
-- Planned remaining tasks for final week, responsibilities, and checkpoints
-- Plan if data/tasks/models require change or team dynamics shift
 
 **Potential Future Contributions:** 
 - Widen the hyperparameter search and class weighting for the weaker crime types.
 - Group similar crime types together to see if a we can get a broad idea of crime types for a specific area.
 - Train a model that only considers location and time in order to see if we can accurately predict crimes in real-time. 
+
 ## 9. References & Links
-- Cite all data sources, packages, and relevant literature
 
 * **Dataset:** OpenML Dataset, Los Angeles crime data 2010-2018:
 <https://www.openml.org/search?type=data&status=active&id=46894&sort=runs>
 
 * **Packages:**
-* pandas: <https://pandas.pydata.org>
-* NumPy: <https://numpy.org>
-* Matplotlib: <https://matplotlib.org>
-* seaborn: <https://seaborn.pydata.org>
-* scikit-learn: <https://scikit-learn.org>
-* XGBoost: <https://xgboost.readthedocs.io>
+    * pandas: <https://pandas.pydata.org>
+    * NumPy: <https://numpy.org>
+    * Matplotlib: <https://matplotlib.org>
+    * seaborn: <https://seaborn.pydata.org>
+    * scikit-learn: <https://scikit-learn.org>
+    * XGBoost: <https://xgboost.readthedocs.io>
 
 * **Code Repository:**
 <https://github.com/LF01489/IntroML-PredictCrimeLA>
 
-
-## 10. Submission Checklist
-- [ ] Expanded project proposal with feedback integrated
-- [ ] EDA with visual and statistical findings
-- [ ] Baseline and improved methods/results
-- [ ] Team contributions table
-- [ ] Future/mitigation plans
-- [ ] Slides, code (.ipynb or .md/.py), and pdf ready for upload
